@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — مفاجأة رأس السنة</title>
+  <style>
+    :root {
+      --bg1: #0b0714;
+      --bg2: #1d0f2b;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #fff7fb;
+      --muted: #d8c6d4;
+      --accent: #ff5d8f;
+      --gold: #ffd166;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+    .lock-screen { margin-top: 24px; }
+    h1 { font-size: clamp(26px, 5vw, 38px); margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .box {
+      background: rgba(0,0,0,0.28);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px;
+    }
+    .num { font-size: clamp(22px, 5vw, 32px); font-weight: 800; color: var(--gold); }
+    .lbl { font-size: 12px; color: var(--muted); }
+    .love-card {
+      margin-top: 24px;
+      background: linear-gradient(135deg, rgba(255,93,143,0.22), rgba(255,209,102,0.14));
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 24px;
+      padding: 32px 22px;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .love-card:hover { transform: translateY(-3px); }
+    .letter {
+      display: none;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(255,255,255,0.25);
+      font-size: 17px;
+      white-space: pre-line;
+    }
+    .letter.open { display: block; }
+    .months {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      text-align: right;
+    }
+    .month-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .month-card strong { color: var(--gold); display: block; margin-bottom: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="lockScreen" class="panel lock-screen">
+      <h1>المفاجأة مقفولة لحد 2027 ✨</h1>
+      <p class="sub">الموقع هيفتح تلقائياً يوم 1/1/2027 الساعة 12:00 بالليل.</p>
+      <div class="grid-4">
+        <div class="box"><div class="num" id="cdDays">0</div><div class="lbl">يوم</div></div>
+        <div class="box"><div class="num" id="cdHours">0</div><div class="lbl">ساعة</div></div>
+        <div class="box"><div class="num" id="cdMins">0</div><div class="lbl">دقيقة</div></div>
+        <div class="box"><div class="num" id="cdSecs">0</div><div class="lbl">ثانية</div></div>
+      </div>
+    </section>
+
+    <main id="mainSite" class="hidden">
+      <section class="panel">
+        <h1>كل سنة وإحنا مع بعض ❤️</h1>
+        <p class="sub">بقالنا مع بعض:</p>
+        <div class="grid-4">
+          <div class="box"><div class="num" id="lvDays">0</div><div class="lbl">يوم</div></div>
+          <div class="box"><div class="num" id="lvHours">0</div><div class="lbl">ساعة</div></div>
+          <div class="box"><div class="num" id="lvMins">0</div><div class="lbl">دقيقة</div></div>
+          <div class="box"><div class="num" id="lvSecs">0</div><div class="lbl">ثانية</div></div>
+        </div>
+
+        <div class="love-card" id="bigCard">
+          <h2>دوس هنا لفتح رسالة السنة الجديدة 💌</h2>
+          <div class="letter" id="letterBox">
+يا أغلى إنسانة في حياتي،
+سنة جديدة وقلبي لسه بيختارك كل يوم من أول وجديد.
+شكراً على كل لحظة حلوة، وكل ضحكة، وكل تفاصيلنا.
+          </div>
+        </div>
+      </section>
+
+      <section class="months" id="monthsGrid"></section>
+    </main>
+  </div>
+
+  <script>
+    const UNLOCK_AT = new Date(2027, 0, 1, 0, 0, 0).getTime(); // 1/1/2027 00:00:00
+    const LOVE_START = new Date(2026, 0, 1, 0, 0, 0).getTime(); // غيّر تاريخ البداية هنا
+
+    const MONTHS = [
+      { m: 12, text: "أحلى ختام للسنة وذكريات دافية." },
+      { m: 11, text: "لحظة مش بتتنسي وكلام من القلب." },
+      { m: 10, text: "ضحكة طويلة ووقت عدا بسرعة." },
+      { m: 9,  text: "تفصيلة صغيرة فرّقت جداً." },
+      { m: 8,  text: "سهرة حلوة وراحة بال." },
+      { m: 7,  text: "يوم صيفي مليان طاقة." },
+      { m: 6,  text: "رسالة جت في وقتها." },
+      { m: 5,  text: "بداية ذكريات جديدة." },
+      { m: 4,  text: "أيام هادية وقريبة." },
+      { m: 3,  text: "مفاجأة حلوة غيرت المود." },
+      { m: 2,  text: "كلام بسيط بس معناه كبير." },
+      { m: 1,  text: "أول خطوة في السنة." }
+    ];
+
+    const monthsGrid = document.getElementById("monthsGrid");
+    monthsGrid.innerHTML = MONTHS.map(item =>
+      `<article class="month-card"><strong>شهر ${item.m}</strong><p>${item.text}</p></article>`
+    ).join("");
+
+    document.getElementById("bigCard").addEventListener("click", () => {
+      document.getElementById("letterBox").classList.toggle("open");
+    });
+
+    function splitDiff(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      return {
+        d: Math.floor(totalSec / 86400),
+        h: Math.floor((totalSec % 86400) / 3600),
+        m: Math.floor((totalSec % 3600) / 60),
+        s: totalSec % 60
+      };
+    }
+
+    function tick() {
+      const now = Date.now();
+      const lockScreen = document.getElementById("lockScreen");
+      const mainSite = document.getElementById("mainSite");
+
+      if (now < UNLOCK_AT) {
+        lockScreen.classList.remove("hidden");
+        mainSite.classList.add("hidden");
+        const rem = splitDiff(UNLOCK_AT - now);
+        cdDays.textContent = rem.d;
+        cdHours.textContent = rem.h;
+        cdMins.textContent = rem.m;
+        cdSecs.textContent = rem.s;
+      } else {
+        lockScreen.classList.add("hidden");
+        mainSite.classList.remove("hidden");
+        const elapsed = splitDiff(now - LOVE_START);
+        lvDays.textContent = elapsed.d;
+        lvHours.textContent = elapsed.h;
+        lvMins.textContent = elapsed.m;
+        lvSecs.textContent = elapsed.s;
+      }
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
